@@ -72,6 +72,7 @@ docs: update README deployment section
 ### Code Style
 
 - Python code follows PEP 8 (line length: 120).
+- Write all runtime `logger.*` / `logging.*` messages in concise English; keep user-facing reports, notifications, and bot replies localized.
 - Add docstrings to functions and classes.
 - Add comments for non-obvious logic.
 - Update relevant documentation when adding new features.
@@ -84,10 +85,12 @@ PRs that only change ordinary `docs/**`, non-governance Markdown, or `LICENSE` k
 
 | Check | Description | Required |
 |-------|-------------|:--------:|
-| `backend-gate` | `scripts/ci_gate.sh` — py_compile + flake8 critical errors + `./scripts/test.sh code` + `./scripts/test.sh yfinance` + offline pytest | ✅ |
+| `backend-gate` | `scripts/ci_gate.sh` — py_compile + flake8 critical errors + English log check + offline pytest (including symbol recognition and YFinance conversion) | ✅ |
 | `docker-build` | Docker image build and key module import smoke test | ✅ |
 | `web-gate` | Path-based Web lint, build, tests and Playwright screenshots in the `web-ui-evidence-<head SHA>` artifact | ✅ (when triggered) |
 | `pr-review` | Automatic PR triggering is temporarily paused. Maintainers can still run it by PR number through `workflow_dispatch`; it reads PR metadata and diff through the GitHub API and never checks out or executes fork PR code. | ❌ (advisory) |
+
+`./scripts/test.sh code` and `./scripts/test.sh yfinance` remain available and run the same pytest cases as offline CI. Install the test dependencies from `.github/requirements-ci.txt` first.
 
 Separately, the repository also has a non-blocking `network-smoke` workflow in `.github/workflows/network-smoke.yml`, but it is only triggered by `schedule` and `workflow_dispatch`, not by pull requests.
 
@@ -97,6 +100,9 @@ Separately, the repository also has a non-blocking `network-smoke` workflow in `
 # Backend gate (recommended)
 python -m pip install -r .github/requirements-ci.txt
 ./scripts/ci_gate.sh
+
+# Check runtime Python logs for English-only messages
+python scripts/check_english_logs.py
 
 # Frontend gate (only if you changed apps/dsa-web/)
 cd apps/dsa-web
